@@ -82,6 +82,7 @@ final class ClientTest extends TestCase
             baseUrl: $overrides['baseUrl'] ?? 'https://api.servicetrade.com',
             apiPrefix: $overrides['apiPrefix'] ?? '/api',
             userAgent: $overrides['userAgent'] ?? null,
+            appKey: $overrides['appKey'] ?? null,
             autoRefreshAuth: $overrides['autoRefreshAuth'] ?? false,
             onSetAuth: $overrides['onSetAuth'] ?? null,
             onUnsetAuth: $overrides['onUnsetAuth'] ?? null,
@@ -465,6 +466,43 @@ final class ClientTest extends TestCase
         $client = $this->makeClient($transport);
         $client->setCustomHeader('X-Custom-Header', 'custom-value');
         $client->get('/test');
+    }
+
+    public function testAppKeySendsHeaderOnApiRequests(): void
+    {
+        $transport = $this->makeTransport(function (string $method, string $url, array $headers) {
+            $this->assertSame('test-app-key-guid', $headers['X-ST-App-Key']);
+            return $this->apiResponse([]);
+        });
+
+        $this->makeClient($transport, ['appKey' => 'test-app-key-guid'])->get('/test');
+    }
+
+    public function testAppKeyOmittedWhenNotProvided(): void
+    {
+        $transport = $this->makeTransport(function (string $method, string $url, array $headers) {
+            $this->assertArrayNotHasKey('X-ST-App-Key', $headers);
+            return $this->apiResponse([]);
+        });
+
+        $this->makeClient($transport)->get('/test');
+    }
+
+    public function testAppKeyNotSentOnAuthRequests(): void
+    {
+        $transport = $this->createMock(HttpTransportInterface::class);
+
+        $transport->expects($this->exactly(2))
+            ->method('send')
+            ->willReturnCallback(function (string $method, string $url, array $headers = []) {
+                if (str_contains($url, '/oauth2/token')) {
+                    $this->assertArrayNotHasKey('X-ST-App-Key', $headers);
+                    return $this->tokenResponse();
+                }
+                return $this->apiResponse([]);
+            });
+
+        $this->makeClient($transport, ['appKey' => 'test-app-key-guid'])->get('/test');
     }
 
     public function testCustomBaseUrl(): void

@@ -28,6 +28,7 @@ final class Client
         string $baseUrl = 'https://api.servicetrade.com',
         string $apiPrefix = '/api',
         ?string $userAgent = null,
+        ?string $appKey = null,
 
         // Behavior
         bool $autoRefreshAuth = true,
@@ -45,6 +46,9 @@ final class Client
         $this->transport = $transport ?? new CurlHttpTransport(
             userAgent: $userAgent,
         );
+        if ($appKey !== null) {
+            $this->customHeaders['X-ST-App-Key'] = $appKey;
+        }
         $this->authenticator = new Authenticator(
             transport: $this->transport,
             baseApiUrl: $this->baseApiUrl,
