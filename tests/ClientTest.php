@@ -498,7 +498,7 @@ final class ClientTest extends TestCase
         $this->makeClient($transport, ['appKey' => ''])->get('/test');
     }
 
-    public function testAppKeyNotSentOnAuthRequests(): void
+    public function testAppKeySentOnAuthRequests(): void
     {
         $transport = $this->createMock(HttpTransportInterface::class);
 
@@ -506,7 +506,7 @@ final class ClientTest extends TestCase
             ->method('send')
             ->willReturnCallback(function (string $method, string $url, array $headers = []) {
                 if (str_contains($url, '/oauth2/token')) {
-                    $this->assertArrayNotHasKey('X-ST-App-Key', $headers);
+                    $this->assertSame('test-app-key-guid', $headers['X-ST-App-Key']);
                     return $this->tokenResponse();
                 }
                 return $this->apiResponse([]);

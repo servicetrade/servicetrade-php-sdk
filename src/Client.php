@@ -36,7 +36,7 @@ final class Client
         ?\Closure $onSetAuth = null,
         ?\Closure $onUnsetAuth = null,
 
-        // Sent as the X-ST-App-Key header on API requests. Declared after the
+        // Sent as the X-ST-App-Key header on every request. Declared after the
         // original options so existing positional callers keep working.
         ?string $appKey = null,
 
@@ -49,7 +49,10 @@ final class Client
         $this->transport = $transport ?? new CurlHttpTransport(
             userAgent: $userAgent,
         );
-        if ($appKey !== null && $appKey !== '') {
+        if ($appKey === '') {
+            $appKey = null;
+        }
+        if ($appKey !== null) {
             $this->customHeaders['X-ST-App-Key'] = $appKey;
         }
         $this->authenticator = new Authenticator(
@@ -62,6 +65,7 @@ final class Client
             autoRefreshAuth: $autoRefreshAuth,
             onSetAuth: $onSetAuth,
             onUnsetAuth: $onUnsetAuth,
+            appKey: $appKey,
         );
     }
 
