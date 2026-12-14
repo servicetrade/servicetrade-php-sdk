@@ -36,8 +36,6 @@ final class Client
         ?\Closure $onSetAuth = null,
         ?\Closure $onUnsetAuth = null,
 
-        // Sent as the X-ST-App-Key header on every request. Declared after the
-        // original options so existing positional callers keep working.
         ?string $appKey = null,
 
         // Internal: injectable for testing only. Production always uses cURL.
