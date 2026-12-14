@@ -85,6 +85,7 @@ final class ClientTest extends TestCase
             autoRefreshAuth: $overrides['autoRefreshAuth'] ?? false,
             onSetAuth: $overrides['onSetAuth'] ?? null,
             onUnsetAuth: $overrides['onUnsetAuth'] ?? null,
+            appKey: $overrides['appKey'] ?? null,
             transport: $transport,
         );
     }
@@ -465,6 +466,36 @@ final class ClientTest extends TestCase
         $client = $this->makeClient($transport);
         $client->setCustomHeader('X-Custom-Header', 'custom-value');
         $client->get('/test');
+    }
+
+    public function testAppKeySendsHeaderOnApiRequests(): void
+    {
+        $transport = $this->makeTransport(function (string $method, string $url, array $headers) {
+            $this->assertSame('test-app-key-guid', $headers['X-ST-App-Key']);
+            return $this->apiResponse([]);
+        });
+
+        $this->makeClient($transport, ['appKey' => 'test-app-key-guid'])->get('/test');
+    }
+
+    public function testAppKeyOmittedWhenNotProvided(): void
+    {
+        $transport = $this->makeTransport(function (string $method, string $url, array $headers) {
+            $this->assertArrayNotHasKey('X-ST-App-Key', $headers);
+            return $this->apiResponse([]);
+        });
+
+        $this->makeClient($transport)->get('/test');
+    }
+
+    public function testAppKeyOmittedWhenEmptyString(): void
+    {
+        $transport = $this->makeTransport(function (string $method, string $url, array $headers) {
+            $this->assertArrayNotHasKey('X-ST-App-Key', $headers);
+            return $this->apiResponse([]);
+        });
+
+        $this->makeClient($transport, ['appKey' => ''])->get('/test');
     }
 
     public function testCustomBaseUrl(): void

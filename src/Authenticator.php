@@ -26,6 +26,7 @@ final class Authenticator
         private readonly bool $autoRefreshAuth = true,
         private readonly ?\Closure $onSetAuth = null,
         private readonly ?\Closure $onUnsetAuth = null,
+        private readonly ?string $appKey = null,
     ) {
         $this->presetToken = $token;
         $this->currentRefreshToken = $refreshToken;
@@ -194,10 +195,15 @@ final class Authenticator
     {
         $url = $this->baseApiUrl . '/' . $endpoint;
 
+        $headers = ['Content-Type' => 'application/x-www-form-urlencoded'];
+        if ($this->appKey !== null) {
+            $headers['X-ST-App-Key'] = $this->appKey;
+        }
+
         return $this->transport->send(
             'POST',
             $url,
-            ['Content-Type' => 'application/x-www-form-urlencoded'],
+            $headers,
             http_build_query($body),
         );
     }

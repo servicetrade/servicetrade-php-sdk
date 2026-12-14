@@ -36,6 +36,8 @@ final class Client
         ?\Closure $onSetAuth = null,
         ?\Closure $onUnsetAuth = null,
 
+        ?string $appKey = null,
+
         // Internal: injectable for testing only. Production always uses cURL.
         ?HttpTransportInterface $transport = null,
     ) {
@@ -45,6 +47,12 @@ final class Client
         $this->transport = $transport ?? new CurlHttpTransport(
             userAgent: $userAgent,
         );
+        if ($appKey === '') {
+            $appKey = null;
+        }
+        if ($appKey !== null) {
+            $this->customHeaders['X-ST-App-Key'] = $appKey;
+        }
         $this->authenticator = new Authenticator(
             transport: $this->transport,
             baseApiUrl: $this->baseApiUrl,
@@ -55,6 +63,7 @@ final class Client
             autoRefreshAuth: $autoRefreshAuth,
             onSetAuth: $onSetAuth,
             onUnsetAuth: $onUnsetAuth,
+            appKey: $appKey,
         );
     }
 
