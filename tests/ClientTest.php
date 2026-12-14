@@ -82,10 +82,10 @@ final class ClientTest extends TestCase
             baseUrl: $overrides['baseUrl'] ?? 'https://api.servicetrade.com',
             apiPrefix: $overrides['apiPrefix'] ?? '/api',
             userAgent: $overrides['userAgent'] ?? null,
-            appKey: $overrides['appKey'] ?? null,
             autoRefreshAuth: $overrides['autoRefreshAuth'] ?? false,
             onSetAuth: $overrides['onSetAuth'] ?? null,
             onUnsetAuth: $overrides['onUnsetAuth'] ?? null,
+            appKey: $overrides['appKey'] ?? null,
             transport: $transport,
         );
     }
@@ -486,6 +486,16 @@ final class ClientTest extends TestCase
         });
 
         $this->makeClient($transport)->get('/test');
+    }
+
+    public function testAppKeyOmittedWhenEmptyString(): void
+    {
+        $transport = $this->makeTransport(function (string $method, string $url, array $headers) {
+            $this->assertArrayNotHasKey('X-ST-App-Key', $headers);
+            return $this->apiResponse([]);
+        });
+
+        $this->makeClient($transport, ['appKey' => ''])->get('/test');
     }
 
     public function testAppKeyNotSentOnAuthRequests(): void

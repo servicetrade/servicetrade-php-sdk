@@ -28,7 +28,6 @@ final class Client
         string $baseUrl = 'https://api.servicetrade.com',
         string $apiPrefix = '/api',
         ?string $userAgent = null,
-        ?string $appKey = null,
 
         // Behavior
         bool $autoRefreshAuth = true,
@@ -36,6 +35,10 @@ final class Client
         // Callbacks
         ?\Closure $onSetAuth = null,
         ?\Closure $onUnsetAuth = null,
+
+        // Sent as the X-ST-App-Key header on API requests. Declared after the
+        // original options so existing positional callers keep working.
+        ?string $appKey = null,
 
         // Internal: injectable for testing only. Production always uses cURL.
         ?HttpTransportInterface $transport = null,
@@ -46,7 +49,7 @@ final class Client
         $this->transport = $transport ?? new CurlHttpTransport(
             userAgent: $userAgent,
         );
-        if ($appKey !== null) {
+        if ($appKey !== null && $appKey !== '') {
             $this->customHeaders['X-ST-App-Key'] = $appKey;
         }
         $this->authenticator = new Authenticator(
